@@ -47,7 +47,7 @@ jobs:
           cache: maven
 
       - name: Resolve Maven dependencies
-        run: mvn --batch-mode --no-transfer-progress dependency:resolve
+        run: mvn --batch-mode --no-transfer-progress install -DskipTests
 
       - name: Scan repository
         uses: aquasecurity/trivy-action@0.35.0
