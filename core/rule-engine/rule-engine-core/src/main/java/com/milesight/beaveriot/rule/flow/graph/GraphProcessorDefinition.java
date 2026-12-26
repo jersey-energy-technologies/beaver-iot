@@ -21,6 +21,16 @@ public class GraphProcessorDefinition extends ProcessorDefinition<GraphProcessor
         this.flowGraph = flowGraph;
     }
 
+    private GraphProcessorDefinition(GraphProcessorDefinition source) {
+        super(source);
+        this.flowGraph = source.flowGraph;
+    }
+
+    @Override
+    public GraphProcessorDefinition copyDefinition() {
+        return new GraphProcessorDefinition(this);
+    }
+
     @Override
     public List<ProcessorDefinition<?>> getOutputs() {
         return flowGraph.getNodeDefinitions().values().stream().toList();

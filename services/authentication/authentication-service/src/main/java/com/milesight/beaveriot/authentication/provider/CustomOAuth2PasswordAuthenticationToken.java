@@ -14,12 +14,14 @@ import java.util.Map;
 @Getter
 public class CustomOAuth2PasswordAuthenticationToken extends OAuth2AuthorizationGrantAuthenticationToken {
 
+    public static final AuthorizationGrantType PASSWORD_GRANT_TYPE = new AuthorizationGrantType("password");
+
     private final String tenantId;
     private final String username;
     private final String password;
 
     public CustomOAuth2PasswordAuthenticationToken(String tenantId, String username, String password, Authentication clientPrincipal, Map<String, Object> additionalParameters) {
-        super(AuthorizationGrantType.PASSWORD, clientPrincipal, additionalParameters);
+        super(PASSWORD_GRANT_TYPE, clientPrincipal, additionalParameters);
         this.tenantId = tenantId;
         this.username = username;
         this.password = password;

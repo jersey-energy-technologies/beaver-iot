@@ -122,7 +122,6 @@
                 <configuration>
                     <!--suppress UnresolvedMavenProperty -->
                     <argLine>${argLine} -ea -XX:TieredStopAtLevel=1 -Xmx2048M -Xms2048m -noverify
-                        -Dspring.profiles.include=${spring.profiles.active}
                     </argLine>
                     <failIfNoTests>false</failIfNoTests>
                     <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>

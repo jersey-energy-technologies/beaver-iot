@@ -13,7 +13,7 @@ import com.milesight.beaveriot.context.support.SpringContext;
 import com.milesight.beaveriot.context.util.ExchangeContextHelper;
 import com.milesight.beaveriot.eventbus.EventBus;
 import com.milesight.beaveriot.eventbus.api.EventResponse;
-import org.springframework.data.util.ReflectionUtils;
+import org.springframework.util.ReflectionUtils;
 import org.springframework.util.Assert;
 
 import java.lang.reflect.Method;
@@ -30,11 +30,11 @@ public abstract class AbstractWrapper {
 
         LambdaMeta extract = LambdaUtils.extract(keyFun);
 
-        Optional<Method> methodOptional = ReflectionUtils.getMethod(extract.getInstantiatedClass(), extract.getImplMethodName());
+        Method method = ReflectionUtils.findMethod(extract.getInstantiatedClass(), extract.getImplMethodName());
 
-        Assert.isTrue(!methodOptional.isEmpty(), "Method not found : " + extract.getImplMethodName());
+        Assert.notNull(method, "Method not found : " + extract.getImplMethodName());
 
-        return AnnotationEntityCache.INSTANCE.getEntityKeyByMethod(methodOptional.get());
+        return AnnotationEntityCache.INSTANCE.getEntityKeyByMethod(method);
     }
 
     protected void doSaveValue(ExchangePayload exchangePayload, long timestamp) {

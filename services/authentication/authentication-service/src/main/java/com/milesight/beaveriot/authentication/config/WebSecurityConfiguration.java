@@ -36,13 +36,13 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.settings.OAuth2TokenFormat;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.security.oauth2.server.authorization.token.*;
-import org.springframework.security.oauth2.server.authorization.web.authentication.DelegatingAuthenticationConverter;
+import org.springframework.security.web.authentication.AuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -78,26 +78,34 @@ public class WebSecurityConfiguration {
     @Bean
     @Order(3)
     public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
-        OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
-        http.getConfigurer(OAuth2AuthorizationServerConfigurer.class)
+        OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = new OAuth2AuthorizationServerConfigurer();
+        http.securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
+                .with(authorizationServerConfigurer, authorizationServer -> authorizationServer
                 .tokenEndpoint(tokenEndpoint ->
-                        tokenEndpoint.accessTokenRequestConverter(new DelegatingAuthenticationConverter(Arrays.asList(
+                        tokenEndpoint.accessTokenRequestConverter(delegatingAuthenticationConverter(
                                         new CustomOAuth2RefreshTokenAuthenticationConverter(),
                                         new CustomOAuth2PasswordAuthenticationConverter()))
-                                )
                                 .authenticationProvider(new CustomOAuth2PasswordAuthenticationProvider(authorizationService(), tokenGenerator(), userFacade, authenticationProvider()))
                                 .authenticationProvider(new CustomOAuth2RefreshTokenAuthenticationProvider(authorizationService(), tokenGenerator(), userFacade, jwtDecoder(), oAuth2Properties))
                                 .errorResponseHandler(new CustomAuthenticationHandler())
                                 .accessTokenResponseHandler(new CustomOAuth2AccessTokenResponseHandler())
                 )
                 .clientAuthentication(clientAuthentication -> clientAuthentication.errorResponseHandler(new CustomAuthenticationHandler()))
-                .oidc(Customizer.withDefaults());
+                .oidc(Customizer.withDefaults()));
         http.exceptionHandling(
                 exception -> exception.authenticationEntryPoint(new CustomOAuth2ExceptionEntryPoint())
                         .accessDeniedHandler(new CustomOAuth2AccessDeniedHandler())
         );
         http.addFilterAfter(new SecurityUserContextCleanupFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    private AuthenticationConverter delegatingAuthenticationConverter(AuthenticationConverter... converters) {
+        return request -> Arrays.stream(converters)
+                .map(converter -> converter.convert(request))
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     @Bean
@@ -129,8 +137,8 @@ public class WebSecurityConfiguration {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(passwordEncoder());
-        provider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
 
@@ -149,7 +157,7 @@ public class WebSecurityConfiguration {
                 .clientId(oAuth2Properties.getClientId())
                 .clientSecret("{noop}" + oAuth2Properties.getClientSecret())
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
-                .authorizationGrantType(AuthorizationGrantType.PASSWORD)
+                .authorizationGrantType(CustomOAuth2PasswordAuthenticationToken.PASSWORD_GRANT_TYPE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .tokenSettings(tokenSettings)
                 .clientSettings(clientSettings)

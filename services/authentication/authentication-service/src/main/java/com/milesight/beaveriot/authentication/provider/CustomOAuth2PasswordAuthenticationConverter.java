@@ -24,7 +24,7 @@ public class CustomOAuth2PasswordAuthenticationConverter implements Authenticati
     @Override
     public Authentication convert(HttpServletRequest request) {
         String grantType = request.getParameter(OAuth2ParameterNames.GRANT_TYPE);
-        if (!AuthorizationGrantType.PASSWORD.getValue().equals(grantType)) {
+        if (!CustomOAuth2PasswordAuthenticationToken.PASSWORD_GRANT_TYPE.getValue().equals(grantType)) {
             return null;
         }
         String tenantId = request.getHeader(TenantContext.HEADER_TENANT_ID) != null ? request.getHeader(TenantContext.HEADER_TENANT_ID) : null;
@@ -34,20 +34,20 @@ public class CustomOAuth2PasswordAuthenticationConverter implements Authenticati
         }
         Authentication clientPrincipal = SecurityContextHolder.getContext().getAuthentication();
         MultiValueMap<String, String> parameters = OAuth2EndpointUtils.getParameters(request);
-        String username = parameters.getFirst(OAuth2ParameterNames.USERNAME);
-        if (!StringUtils.hasText(username) || parameters.get(OAuth2ParameterNames.USERNAME).size() != 1) {
+        String username = parameters.getFirst("username");
+        if (!StringUtils.hasText(username) || parameters.get("username").size() != 1) {
             OAuth2EndpointUtils.throwError(OAuth2ErrorCodes.INVALID_REQUEST, "username is null.", null);
         }
-        String password = parameters.getFirst(OAuth2ParameterNames.PASSWORD);
-        if (!StringUtils.hasText(password) || parameters.get(OAuth2ParameterNames.PASSWORD).size() != 1) {
+        String password = parameters.getFirst("password");
+        if (!StringUtils.hasText(password) || parameters.get("password").size() != 1) {
             OAuth2EndpointUtils.throwError(OAuth2ErrorCodes.INVALID_REQUEST, "password is null.", null);
         }
         Map<String, Object> additionalParameters = new HashMap<>();
         parameters.forEach((key, value) -> {
             if (!key.equals(OAuth2ParameterNames.GRANT_TYPE)
                     && !key.equals(OAuth2ParameterNames.CLIENT_ID)
-                    && !key.equals(OAuth2ParameterNames.USERNAME)
-                    && !key.equals(OAuth2ParameterNames.PASSWORD)) {
+                    && !key.equals("username")
+                    && !key.equals("password")) {
                 additionalParameters.put(key, value.get(0));
             }
         });

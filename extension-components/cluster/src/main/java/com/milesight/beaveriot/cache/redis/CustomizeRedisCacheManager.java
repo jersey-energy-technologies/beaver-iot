@@ -17,7 +17,7 @@ public class CustomizeRedisCacheManager extends RedisCacheManager {
     private final RedisConnectionFactory redisConnectionFactory;
 
     public CustomizeRedisCacheManager(RedisConnectionFactory redisConnectionFactory, RedisCacheWriter redisCacheManager, RedisCacheConfiguration redisCacheConfiguration, Map<String, RedisCacheConfiguration> initialCacheConfiguration, boolean allowInFlightCacheCreation , CustomizeCacheProperties.Specs redisConfig) {
-        super(redisCacheManager, redisCacheConfiguration,initialCacheConfiguration,allowInFlightCacheCreation);
+        super(redisCacheManager, redisCacheConfiguration, allowInFlightCacheCreation, initialCacheConfiguration);
         this.redisConfig = redisConfig;
         this.redisConnectionFactory = redisConnectionFactory;
     }

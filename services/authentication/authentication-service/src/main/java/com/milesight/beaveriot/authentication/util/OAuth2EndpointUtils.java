@@ -3,8 +3,8 @@ package com.milesight.beaveriot.authentication.util;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -36,7 +36,7 @@ public class OAuth2EndpointUtils {
     public static OrRequestMatcher getWhiteListMatcher(String[] whiteList) {
         return new OrRequestMatcher(
                 Stream.of(whiteList)
-                        .map(AntPathRequestMatcher::new)
+                        .map(PathPatternRequestMatcher.withDefaults()::matcher)
                         .collect(Collectors.toList())
         );
     }
