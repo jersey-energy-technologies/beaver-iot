@@ -42,16 +42,20 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <deploy.skip>false</deploy.skip>
 
-        <spring-boot.version>3.3.4</spring-boot.version>
-        <spring.version>6.1.13</spring.version>
-        <camel.version>4.4.3</camel.version>
-        <postgresql.version>42.7.9</postgresql.version>
+        <spring-boot.version>4.1.3</spring-boot.version>
+        <spring.version>7.1.1</spring.version>
+        <camel.version>4.23.0</camel.version>
+        <netty.version>4.2.22.Final</netty.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <jackson2.version>2.21.10</jackson2.version>
+        <jackson3.version>3.1.10</jackson3.version>
+        <snappy-java.version>1.1.10.10</snappy-java.version>
+        <guava.version>33.8.0-jre</guava.version>
+        <org-json.version>20231013</org-json.version>
         <disruptor.version>3.4.4</disruptor.version>
         <liquibase.version>4.29.2</liquibase.version>
         <spock.version>2.4-M4-groovy-3.0</spock.version>
         <junit.version>4.13.2</junit.version>
-        <junit-platform.version>1.10.2</junit-platform.version>
-        <junit-jupiter.version>5.10.2</junit-jupiter.version>
         <groovy.version>3.0.8</groovy.version>
         <mockito.version>4.11.0</mockito.version>
         <h2.version>2.3.232</h2.version>
@@ -64,7 +68,8 @@
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <shedlock.version>6.3.0</shedlock.version>
         <redisson.version>3.44.0</redisson.version>
-        <minio-client.version>8.5.17</minio-client.version>
+        <minio-client.version>8.6.0</minio-client.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
         <aws-sdk.version>2.31.14</aws-sdk.version>
         <graalvm.version>24.1.2</graalvm.version>
         <poi.version>5.4.1</poi.version>
@@ -157,12 +162,78 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-webmvc</artifactId>
+                <version>${spring-boot.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-tomcat</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-handler</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-codec-http</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-codec-http2</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.postgresql</groupId>
                 <artifactId>postgresql</artifactId>
                 <version>${postgresql.version}</version>
                 <scope>runtime</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.json</groupId>
+                <artifactId>json</artifactId>
+                <version>${org-json.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
             </dependency>
 
             <dependency>
@@ -282,21 +353,8 @@
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>org.junit.platform</groupId>
-                <artifactId>junit-platform-commons</artifactId>
-                <version>${junit-platform.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.junit.platform</groupId>
-                <artifactId>junit-platform-engine</artifactId>
-                <version>${junit-platform.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter</artifactId>
-                <version>${junit-jupiter.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>

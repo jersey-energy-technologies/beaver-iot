@@ -20,6 +20,20 @@ public class GraphChoiceDefinition extends ProcessorDefinition<GraphChoiceDefini
     private List<Pair<String, WhenDefinition>> whenClause = new ArrayList<>();
     private String otherwiseNodeId;
 
+    public GraphChoiceDefinition() {
+    }
+
+    private GraphChoiceDefinition(GraphChoiceDefinition source) {
+        super(source);
+        this.whenClause = new ArrayList<>(source.whenClause);
+        this.otherwiseNodeId = source.otherwiseNodeId;
+    }
+
+    @Override
+    public GraphChoiceDefinition copyDefinition() {
+        return new GraphChoiceDefinition(this);
+    }
+
     @Override
     public String getShortName() {
         return "GraphChoice";

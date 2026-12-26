@@ -8,10 +8,9 @@ import com.milesight.beaveriot.context.security.SecurityUserContext;
 import com.milesight.beaveriot.context.security.TenantContext;
 import com.milesight.beaveriot.user.dto.TenantDTO;
 import com.milesight.beaveriot.user.facade.IUserFacade;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.springframework.aop.framework.AopContext;
-import org.springframework.core.log.LogMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -48,7 +47,7 @@ public class CustomOAuth2RefreshTokenAuthenticationProvider implements Authentic
 
     private static final OAuth2TokenType ID_TOKEN_TOKEN_TYPE = new OAuth2TokenType(OidcParameterNames.ID_TOKEN);
 
-    private final Log logger = LogFactory.getLog(getClass());
+    private final Logger logger = LoggerFactory.getLogger(getClass());
 
     private final IUserFacade userFacade;
     private final OAuth2AuthorizationService authorizationService;
@@ -126,9 +125,8 @@ public class CustomOAuth2RefreshTokenAuthenticationProvider implements Authentic
 
                 if (now.isBefore(coolDownExpiry)) {
                     if (this.logger.isDebugEnabled()) {
-                        this.logger.debug(LogMessage.format(
-                                "Token is within cool down period, returning existing token for authorization '%s'",
-                                authorization.getId()));
+                        this.logger.debug("Token is within cool down period, returning existing token for authorization '{}'",
+                                authorization.getId());
                     }
 
                     // Return existing tokens without refreshing
@@ -181,9 +179,8 @@ public class CustomOAuth2RefreshTokenAuthenticationProvider implements Authentic
 
         if (!registeredClient.getAuthorizationGrantTypes().contains(AuthorizationGrantType.REFRESH_TOKEN)) {
             if (this.logger.isDebugEnabled()) {
-                this.logger.debug(LogMessage.format(
-                        "Invalid request: requested grant_type is not allowed" + " for registered client '%s'",
-                        registeredClient.getId()));
+                this.logger.debug("Invalid request: requested grant_type is not allowed for registered client '{}'",
+                        registeredClient.getId());
             }
             throw new OAuth2AuthenticationException(OAuth2ErrorCodes.UNAUTHORIZED_CLIENT);
         }
@@ -195,9 +192,8 @@ public class CustomOAuth2RefreshTokenAuthenticationProvider implements Authentic
             // resource owner credentials) or refresh token is invalid, expired, revoked
             // [...].
             if (this.logger.isDebugEnabled()) {
-                this.logger.debug(LogMessage.format(
-                        "Invalid request: refresh_token is not active" + " for registered client '%s'",
-                        registeredClient.getId()));
+                this.logger.debug("Invalid request: refresh_token is not active for registered client '{}'",
+                        registeredClient.getId());
             }
             throw new OAuth2AuthenticationException(OAuth2ErrorCodes.INVALID_GRANT);
         }

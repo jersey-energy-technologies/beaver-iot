@@ -17,8 +17,7 @@ public class MessageSourceAutoConfiguration {
     @Bean
     public MergedResourceBundleMessageSource messageSource(MessageSourceConfig config, PathMatchingResourcePatternResolver pathMatchingResourcePatternResolver) {
         MergedResourceBundleMessageSource messageSource = new MergedResourceBundleMessageSource(pathMatchingResourcePatternResolver);
-        String basename = config.getBasename();
-        messageSource.setBasename(basename);
+        messageSource.setBasenames(config.getBasename().toArray(new String[0]));
 
         messageSource.setDefaultLocale(Locale.ROOT);
 

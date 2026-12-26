@@ -91,7 +91,7 @@ public class CustomOAuth2PasswordAuthenticationProvider implements Authenticatio
 
         OAuth2Authorization authorization = OAuth2Authorization.withRegisteredClient(registeredClient)
                 .principalName(principal.getName())
-                .authorizationGrantType(AuthorizationGrantType.PASSWORD)
+                .authorizationGrantType(CustomOAuth2PasswordAuthenticationToken.PASSWORD_GRANT_TYPE)
                 .authorizedScopes(registeredClient.getScopes())
                 .build();
 
@@ -102,7 +102,7 @@ public class CustomOAuth2PasswordAuthenticationProvider implements Authenticatio
                 .authorizationServerContext(AuthorizationServerContextHolder.getContext())
                 .authorization(authorization)
                 .authorizedScopes(authorization.getAuthorizedScopes())
-                .authorizationGrantType(AuthorizationGrantType.PASSWORD)
+                .authorizationGrantType(CustomOAuth2PasswordAuthenticationToken.PASSWORD_GRANT_TYPE)
                 .authorizationGrant(passwordAuthentication);
         // @formatter:on
 

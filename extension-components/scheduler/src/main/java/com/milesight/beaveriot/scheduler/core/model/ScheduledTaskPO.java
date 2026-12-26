@@ -5,9 +5,9 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import lombok.experimental.*;
-import org.checkerframework.checker.index.qual.NonNegative;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -34,15 +34,15 @@ public class ScheduledTaskPO {
     private String taskKey;
 
     @NonNull
-    @NonNegative
+    @PositiveOrZero
     private Integer attempts;
 
     @NonNull
-    @NonNegative
+    @PositiveOrZero
     private Integer iteration;
 
     @NonNull
-    @NonNegative
+    @PositiveOrZero
     private Long triggeredAt;
 
     @CreatedDate

@@ -5,12 +5,12 @@ import lombok.SneakyThrows;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
-import org.springframework.boot.autoconfigure.cache.CacheAutoConfiguration;
-import org.springframework.boot.autoconfigure.cache.CacheProperties;
+import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
+import org.springframework.boot.cache.autoconfigure.CacheProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.interceptor.BatchCacheAspect;
@@ -30,7 +30,7 @@ import java.util.List;
  * @author leon
  */
 @ConditionalOnClass(CacheManager.class)
-@AutoConfiguration(after = {  RedisAutoConfiguration.class })
+@AutoConfiguration(after = {DataRedisAutoConfiguration.class})
 @AutoConfigureBefore({CacheAutoConfiguration.class})
 @EnableConfigurationProperties({CustomizeCacheProperties.class, CacheProperties.class})
 public class CustomizeCacheAutoConfiguration {

@@ -10,12 +10,16 @@ import org.spockframework.spring.SpringBean
 import org.spockframework.spring.SpringSpy
 import org.spockframework.spring.UnwrapAopProxy
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.context.annotation.Import
 import org.springframework.core.task.TaskExecutor
 import org.springframework.stereotype.Component
+import org.springframework.context.annotation.Bean
 import spock.lang.Specification
 
 @SpringBootTest(classes = TestApplication)
+@Import(LegacyJacksonConfiguration)
 class MessagePubSubTest extends Specification {
 
     @Autowired
@@ -64,6 +68,15 @@ class MessagePubSubTest extends Specification {
         void onBroadcastMessage(TestBroadcastMessage message) {
         }
 
+    }
+
+    @TestConfiguration
+    static class LegacyJacksonConfiguration {
+
+        @Bean
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper() {
+            new com.fasterxml.jackson.databind.ObjectMapper()
+        }
     }
 
     static class TestLocalMessage extends LocalUnicastMessage {
